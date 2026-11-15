@@ -2,6 +2,17 @@
 
 All notable changes to this project are listed here. Versions follow semantic versioning.
 
+## [1.11.0] - 2026-11-15
+
+### Added
+- A guided tour ("Guía") on every page: the document page (up to 21 steps, one for every option), the exercises page and the batch page. It opens by itself on the first visit to each page and again with the "Guía" button. The page is dimmed with a highlighted opening around each option and a card that explains it; Back, Next, Esc and the arrow keys work. On phones the card is a sheet at the bottom, or at the top when the option sits in the bottom bar. ?guia=1 in the address always opens it, ?guia=0 never does.
+- A close button (X) in the exercise browser, next to "Listo".
+- A clear button (X) in every search field: in the exercise browser and on the exercises page.
+
+### Changed
+- Picking an exercise found by a search clears the search and shows the whole list again, in the exercise browser and on the exercises page.
+- "No matches" now sits right under the search in the exercise browser.
+
 ## [1.10.0] - 2026-11-15
 
 ### Changed

@@ -6,6 +6,7 @@
 <title>Shantal Yoga · Documento de ejercicios</title>
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="guia.css">
 <script src="vendor/jszip.min.js"></script>
 <script src="templates-store.js"></script>
 <style>
@@ -106,7 +107,7 @@ a.btn{text-decoration:none}
   border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 2px 4px rgba(0,0,0,.04),0 18px 48px rgba(0,0,0,.09);
   font-family:Arial,Helvetica,sans-serif;font-size:12pt;line-height:1.3;position:relative;
 }
-.page-label{width:21cm;max-width:100%;margin:0 auto 10px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.page-label{width:21cm;max-width:100%;margin:0 auto 10px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--muted)}
 .sheet input{border:0;background:transparent;padding:0;width:100%;min-width:0;font-family:inherit;outline:none;color:#000}
 .sheet input::placeholder{color:#b7b7bc}
 .sheet input:focus::placeholder{color:#d1d1d6}
@@ -227,8 +228,17 @@ body.filedrag .sheet{box-shadow:0 0 0 2px var(--accent),0 18px 48px rgba(0,0,0,.
 .dlg-tabs button[aria-selected=true] small{color:rgba(255,255,255,.7)}
 .dlg-search{position:relative;display:block}
 .dlg-search svg{position:absolute;left:12px;top:50%;margin-top:-8px;color:var(--muted);pointer-events:none}
-.dlg-search input{width:100%;height:40px;border:0;border-radius:11px;background:var(--ctrl);padding:0 12px 0 36px;font-size:15px}
+.dlg-search input{width:100%;height:40px;border:0;border-radius:11px;background:var(--ctrl);padding:0 40px 0 36px;font-size:15px}
+.dlg-search input::-webkit-search-cancel-button{display:none}
+.dlg-clear{position:absolute;right:6px;top:50%;margin-top:-14px;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:var(--ink-2);transition:background-color .3s ease,transform 160ms var(--ease)}
+.dlg-clear[hidden]{display:none}
+.dlg-clear svg{position:static;margin:0;width:12px;height:12px;color:inherit;stroke-width:2}
+.dlg-x{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--ctrl);color:var(--ink-2);transition:background-color .3s ease,transform 160ms var(--ease)}
+.dlg-x svg{width:14px;height:14px;stroke-width:2}
+.dlg-clear:active,.dlg-x:active{transform:scale(.94)}
+@media (hover:hover) and (pointer:fine){ .dlg-clear:hover{background:rgba(0,0,0,.14)} .dlg-x:hover{background:var(--ctrl-hover)} }
 .dlg-grid{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px 24px 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;align-content:start;grid-auto-rows:max-content}
+.dlg-grid[hidden]{display:none}
 .dlg-empty{margin:0;padding:40px 24px;text-align:center;color:var(--muted)}
 .tcard{position:relative;display:flex;flex-direction:column;border:0;padding:0;border-radius:14px;background:var(--panel);text-align:left;color:var(--ink);overflow:hidden;
   box-shadow:0 0 0 1px var(--panel-line),0 1px 2px rgba(0,0,0,.04);transition:box-shadow 150ms ease,transform 160ms var(--ease)}
@@ -293,7 +303,8 @@ body.filedrag .sheet{box-shadow:0 0 0 2px var(--accent),0 18px 48px rgba(0,0,0,.
 @media (max-width:860px){
   .stage{padding:12px 8px 260px}
   .sheet{--padx:18px;padding:28px var(--padx) 40px;min-height:0}
-  .page-label{display:none}
+  .page-label{justify-content:flex-end;margin-bottom:8px}
+  .page-label>span{display:none}
   .blk{padding-top:28px}
   .kind{right:auto;left:-7px;height:26px;opacity:1}
   .tools{left:auto;right:-6px;top:0;opacity:1}
@@ -329,7 +340,7 @@ body.filedrag .sheet{box-shadow:0 0 0 2px var(--accent),0 18px 48px rgba(0,0,0,.
 </aside>
 
 <div class="stage">
-  <div class="page-label"><span>Vista previa en A4</span><span>Edita directamente en la página</span></div>
+  <div class="page-label"><span>Vista previa en A4 · Edita directamente en la página</span><button type="button" class="guia-btn" data-guia><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 0 1 3.5.6c0 1.2-1.8 1.5-1.8 2.6M8 11.6v.1"/></svg>Guía</button></div>
   <main class="sheet" id="sheet" aria-label="Documento">
     <img class="logo js-logo" alt="Shantal Yoga">
     <input class="doc-title" id="title" placeholder="Título del documento" aria-label="Título del documento" autocomplete="off">
@@ -401,9 +412,10 @@ body.filedrag .sheet{box-shadow:0 0 0 2px var(--accent),0 18px 48px rgba(0,0,0,.
       <h2 id="tplDlgTitle">Ejercicios</h2>
       <span class="count" id="tplCount"></span>
       <button type="button" class="btn primary" id="tplDone">Listo</button>
+      <button type="button" class="dlg-x" id="tplClose" aria-label="Cerrar"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
     </div>
     <div class="dlg-tabs" id="tplTabs" role="tablist" aria-label="Secciones"></div>
-    <label class="dlg-search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input type="search" id="tplQ" placeholder="Buscar en esta sección" aria-label="Buscar ejercicios" autocomplete="off" spellcheck="false"></label>
+    <label class="dlg-search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input type="search" id="tplQ" placeholder="Buscar en esta sección" aria-label="Buscar ejercicios" autocomplete="off" spellcheck="false"><button type="button" class="dlg-clear" id="tplClear" aria-label="Borrar la búsqueda" hidden><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></label>
   </div>
   <div class="dlg-grid" id="tplGrid" role="tabpanel" aria-labelledby="tplDlgTitle"></div>
   <p class="dlg-empty" id="tplEmpty" hidden></p>
@@ -1183,7 +1195,7 @@ body.filedrag .sheet{box-shadow:0 0 0 2px var(--accent),0 18px 48px rgba(0,0,0,.
   const matches = list => { const q = TS.plain(qEl.value); return q ? list.filter(t => TS.plain(t.name).includes(q)) : list; };
 
   function openBrowser(i) {
-    tab = i; qEl.value = ''; addedSome = false;
+    tab = i; qEl.value = ''; $('#tplClear').hidden = true; addedSome = false;
     drawBrowser();
     dlg.showModal();
     grid.scrollTop = 0;
@@ -1243,6 +1255,7 @@ body.filedrag .sheet{box-shadow:0 0 0 2px var(--accent),0 18px 48px rgba(0,0,0,.
       grid.append(c);
     }
     $('#tplEmpty').hidden = shown.length > 0;
+    grid.hidden = !shown.length;   // the message then sits right under the search
     $('#tplEmpty').textContent = g.list.length ? 'Ningún ejercicio coincide con la búsqueda.' : 'Aún no hay ejercicios en esta sección.';
     $('#tplCount').textContent = `${have.size} ${have.size === 1 ? 'ejercicio' : 'ejercicios'} en el documento`;
   }
@@ -1254,14 +1267,26 @@ body.filedrag .sheet{box-shadow:0 0 0 2px var(--accent),0 18px 48px rgba(0,0,0,.
     state.blocks.forEach((b, k) => { if (b.type === 'vezba' && TS.plain(b.text) === key) i = k; });
     if (i >= 0) { state.blocks.splice(i, 1); render(); }
     else { insertTemplate(t, true); addedSome = true; }
+    if (qEl.value) return clearSearch();   // the search did its job; show the whole section again
     const have = inDoc();
     card.setAttribute('aria-pressed', have.has(key));
     $('#tplCount').textContent = `${have.size} ${have.size === 1 ? 'ejercicio' : 'ejercicios'} en el documento`;
   }
 
   let qTimer;
-  qEl.addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => { drawBrowser(); grid.scrollTop = 0; }, 80); });
+  const clearSearch = () => {
+    clearTimeout(qTimer);
+    qEl.value = ''; $('#tplClear').hidden = true;
+    drawBrowser(); grid.scrollTop = 0;
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) qEl.focus();
+  };
+  qEl.addEventListener('input', () => {
+    $('#tplClear').hidden = !qEl.value;
+    clearTimeout(qTimer); qTimer = setTimeout(() => { drawBrowser(); grid.scrollTop = 0; }, 80);
+  });
+  $('#tplClear').addEventListener('click', clearSearch);
   $('#tplDone').addEventListener('click', () => dlg.close());
+  $('#tplClose').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });   // click on the dimmed backdrop
   dlg.addEventListener('close', () => {
     if (addedSome && lastBlockId) blocksEl.querySelector(`[data-id="${lastBlockId}"]`)?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -1511,5 +1536,6 @@ body.filedrag .sheet{box-shadow:0 0 0 2px var(--accent),0 18px 48px rgba(0,0,0,.
   });
 })();
 </script>
+<script src="guia.js" data-page="doc"></script>
 </body>
 </html>
