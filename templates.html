@@ -18,15 +18,6 @@
   --ease:cubic-bezier(.23,1,.32,1);
   color-scheme:light;
 }
-@media all{ /* always dark, the same in every browser */
-  :root{
-    --canvas:#1c1c1e; --panel:#2c2c2e; --panel-line:rgba(255,255,255,.06);
-    --ink:#f5f5f7; --ink-2:#d1d1d6; --muted:#98989d; --faint:#636366;
-    --accent:#0a84ff; --accent-press:#0070e0; --accent-soft:rgba(10,132,255,.18); --danger:#ff453a; --ok:#30d158;
-    --ctrl:rgba(255,255,255,.08); --ctrl-hover:rgba(255,255,255,.13); --seg-on:#636366; --thumb:#3a3a3c;
-    color-scheme:dark;
-  }
-}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -39,7 +30,6 @@ svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-wi
 .wrap{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
 .brand img{width:150px;height:auto;display:block;margin-bottom:10px}
-@media all{ /* always dark, the same in every browser */ .brand img{filter:invert(1)} }
 h1{margin:0;font-size:28px;line-height:1.1;letter-spacing:-.02em;font-weight:700}
 .lead{margin:6px 0 0;color:var(--muted);font-size:14.5px;max-width:620px}
 .back{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 10px;border-radius:999px;background:var(--ctrl);color:var(--ink);text-decoration:none;font-weight:500;font-size:13px;white-space:nowrap;transition:background-color 150ms ease}
@@ -50,7 +40,6 @@ h1{margin:0;font-size:28px;line-height:1.1;letter-spacing:-.02em;font-weight:700
 .search{flex:1 1 240px;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:10px;background:var(--ctrl)}
 .search input{flex:1;min-width:0;border:0;background:none;outline:none;height:100%}
 .search svg{color:var(--muted)}
-select option,select optgroup{background-color:#2c2c2e;color:#f5f5f7} /* the open list of a dropdown is drawn by the system; keep it dark */
 select.sel{height:36px;border-radius:10px;border:0;background:var(--ctrl);padding:0 10px;max-width:260px}
 .seg{display:flex;padding:2px;border-radius:10px;background:var(--ctrl)}
 .seg button{border:0;background:none;border-radius:8px;height:32px;padding:0 11px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;transition:color 150ms ease,background-color 150ms ease}
@@ -138,11 +127,6 @@ dialog[open]{animation:pop 200ms var(--ease)}
   <div class="card tools" id="tools">
     <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input type="search" id="q" placeholder="Buscar ejercicios" aria-label="Buscar ejercicios"></label>
     <select class="sel" id="sec" aria-label="Sección"><option value="">Todas las secciones</option></select>
-    <div class="seg" role="group" aria-label="Cuántas veces se usó">
-      <button type="button" data-use="all" aria-pressed="true">Todos</button>
-      <button type="button" data-use="rep" aria-pressed="false">Repetidos</button>
-      <button type="button" data-use="once" aria-pressed="false">Usados una vez</button>
-    </div>
     <span class="spacer"></span>
     <button type="button" class="btn ghost" id="importBtn"><svg viewBox="0 0 16 16"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Importar</button>
     <button type="button" class="btn ghost" id="exportBtn"><svg viewBox="0 0 16 16"><path d="M8 10.5v-8M4.5 6 8 2.5 11.5 6M3 13.5h10"/></svg>Exportar</button>
@@ -205,7 +189,7 @@ dialog[open]{animation:pop 200ms var(--ease)}
   const $ = s => document.querySelector(s);
   const $$ = s => document.querySelectorAll(s);
   const TS = TemplateStore;
-  let list = [], urls = [], filter = { q: '', sec: '', use: 'all' };
+  let list = [], urls = [], filter = { q: '', sec: '' };
 
   const icon = {
     x: '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
@@ -238,8 +222,7 @@ dialog[open]{animation:pop 200ms var(--ease)}
     $('#tools').hidden = list.length === 0;
     const q = TS.plain(filter.q);
     const shown = list.filter(t => (!q || TS.plain(t.name).includes(q))
-      && (!filter.sec || t.section === filter.sec)
-      && (filter.use === 'all' || (filter.use === 'rep' ? t.uses > 1 : t.uses <= 1)));
+      && (!filter.sec || t.section === filter.sec));
     $('#noresult').hidden = !list.length || shown.length > 0;
     const groups = new Map();
     for (const t of shown) { const k = t.section || 'Sin sección'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
@@ -416,7 +399,6 @@ dialog[open]{animation:pop 200ms var(--ease)}
   let qTimer;
   $('#q').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { filter.q = e.target.value; render(); }, 120); });
   $('#sec').addEventListener('change', e => { filter.sec = e.target.value; render(); });
-  $$('[data-use]').forEach(b => b.addEventListener('click', () => { filter.use = b.dataset.use; $$('[data-use]').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); }));
   document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'f' && !$('#dlg').open) { e.preventDefault(); $('#q').focus(); } });
 
   let toastTimer;

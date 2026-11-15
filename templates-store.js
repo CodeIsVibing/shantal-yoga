@@ -21,7 +21,9 @@ const TemplateStore = (() => {
 
   // Accent-, case- and punctuation-free form, used to match section headings and names
   const plain = s => (s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
-  const sectionRank = s => { const i = SECTIONS.findIndex(x => plain(x) === plain(s)); return i < 0 ? SECTIONS.length : i; };
+  // Session order of a section heading, by keyword, so "1. TOMA DE CONTACTO" or "FASE DINÁMICA" still match
+  const RANK_KEYS = [/\bTOMA\b/, /\bDINAMICA\b/, /\bASANAS?\b/, /\b(PRANAYAMA|MEDITACION|RELAJACION)\b/];
+  const sectionRank = s => { const p = plain(s), i = RANK_KEYS.findIndex(r => r.test(p)); return i < 0 ? SECTIONS.length : i; };
   // Sections in plan order, templates A to Z inside each (accents and case ignored)
   const sort = list => list.sort((a, b) => sectionRank(a.section) - sectionRank(b.section) || a.name.localeCompare(b.name, 'es', { sensitivity: 'base', numeric: true }));
 
@@ -107,5 +109,5 @@ const TemplateStore = (() => {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fn(); });
   }
 
-  return { SECTIONS, plain, all, put, remove, newId, importZip, exportZip, replaceAll, sync, onChange };
+  return { SECTIONS, plain, rank: sectionRank, all, put, remove, newId, importZip, exportZip, replaceAll, sync, onChange };
 })();

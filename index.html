@@ -20,16 +20,6 @@
   --k:1;
   color-scheme:light;
 }
-@media all{ /* always dark, the same in every browser */
-  :root{
-    --canvas:#1c1c1e; --panel:#2c2c2e; --panel-line:rgba(255,255,255,.06);
-    --ink:#f5f5f7; --ink-2:#d1d1d6; --muted:#98989d; --faint:#636366;
-    --accent:#0a84ff; --accent-press:#0070e0; --accent-soft:rgba(10,132,255,.18); --ok:#30d158;
-    --glass:rgba(44,44,46,.75); --glass-edge:rgba(255,255,255,.08); --glass-line:rgba(255,255,255,.1);
-    --ctrl:rgba(255,255,255,.08); --ctrl-hover:rgba(255,255,255,.13); --seg-on:#636366;
-    color-scheme:dark;
-  }
-}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--canvas);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
@@ -50,7 +40,6 @@ kbd{font:500 11.5px/1 -apple-system,system-ui,sans-serif;padding:4px 7px;border-
 .brand{display:flex;flex-direction:column;gap:6px;padding:6px 6px 4px}
 .brand img{width:150px;height:auto}
 .brand span{font-size:12px;color:var(--muted);font-weight:500}
-@media all{ /* always dark, the same in every browser */ .brand img{filter:invert(1)} }
 
 /* Outline */
 .outline-card{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -68,6 +57,10 @@ kbd{font:500 11.5px/1 -apple-system,system-ui,sans-serif;padding:4px 7px;border-
 .ol .n svg{width:12px;height:12px}
 .ol.active .n{color:var(--accent)}
 .ol .dot{flex:none;width:4px;height:4px;border-radius:50%;background:var(--faint)}
+.outline li[draggable=true] .ol{cursor:grab}
+.outline li.dragging{opacity:.4}
+.outline li.drop-before .ol{box-shadow:inset 0 2px 0 var(--accent)}
+.outline li.drop-after .ol{box-shadow:inset 0 -2px 0 var(--accent)}
 .outline-empty{color:var(--muted);font-size:13px;padding:4px 0}
 
 /* Inspector */
@@ -113,7 +106,6 @@ a.btn{text-decoration:none}
   border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 2px 4px rgba(0,0,0,.04),0 18px 48px rgba(0,0,0,.09);
   font-family:Arial,Helvetica,sans-serif;font-size:12pt;line-height:1.3;position:relative;
 }
-@media all{ /* always dark, the same in every browser */ .sheet{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 24px 64px rgba(0,0,0,.55)} }
 .page-label{width:21cm;max-width:100%;margin:0 auto 10px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
 .sheet input{border:0;background:transparent;padding:0;width:100%;min-width:0;font-family:inherit;outline:none;color:#000}
 .sheet input::placeholder{color:#b7b7bc}
@@ -182,7 +174,6 @@ a.btn{text-decoration:none}
 .pgbreak{position:relative;height:36px;margin:.25cm calc(-1 * var(--padx)) .55cm;background:var(--canvas);
   box-shadow:inset 0 10px 10px -10px rgba(0,0,0,.18),inset 0 -10px 10px -10px rgba(0,0,0,.18);display:grid;place-items:center;pointer-events:none;user-select:none}
 .pgbreak span{font:600 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.02em;color:var(--muted-ui,#6e6e73);background:var(--panel);padding:5px 11px;border-radius:999px;box-shadow:0 0 0 1px var(--panel-line),0 1px 3px rgba(0,0,0,.08)}
-@media all{ /* always dark, the same in every browser */ .pgbreak span{color:#98989d} }
 body.filedrag .sheet{box-shadow:0 0 0 2px var(--accent),0 18px 48px rgba(0,0,0,.09)}
 
 /* ---------- Compact bar (narrow screens only) ---------- */
@@ -205,12 +196,27 @@ body.filedrag .sheet{box-shadow:0 0 0 2px var(--accent),0 18px 48px rgba(0,0,0,.
 .toast button[hidden]{display:none}
 
 /* ---------- Templates picker ---------- */
-select option,select optgroup{background-color:#2c2c2e;color:#f5f5f7} /* the open list of a dropdown is drawn by the system; keep it dark */
-.tpl-select{width:100%;height:38px;border-radius:10px;border:0;background:var(--ctrl);color:var(--ink);padding:0 10px;font-size:13.5px}
+/* One searchable dropdown per section */
+.tpl-pickers{display:grid;gap:10px}
+.pick{position:relative}
+.pick-lbl{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+.pick-box{position:relative}
+.pick-in{width:100%;height:36px;border:0;border-radius:10px;background:var(--ctrl);padding:0 30px 0 10px;font-size:13.5px;transition:background-color 150ms ease}
+.pick-in:hover{background:var(--ctrl-hover)}
+.pick-in::placeholder{color:var(--muted)}
+.pick-box svg{position:absolute;right:10px;top:50%;margin-top:-8px;color:var(--muted);pointer-events:none}
+.pick-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:4px;list-style:none;max-height:280px;overflow:auto;overscroll-behavior:contain;
+  background:#fff;border-radius:12px;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.14)}
+.pick-list.up{top:auto;bottom:calc(100% + 4px)}
+.pick-list li{display:flex;gap:8px;justify-content:space-between;align-items:baseline;padding:7px 9px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--ink)}
+.pick-list li[aria-selected=true]{background:var(--accent-soft);color:var(--accent)}
+.pick-list li small{flex:none;font-size:11.5px;color:var(--muted)}
+.pick-list li.none{cursor:default;color:var(--muted)}
+.bar .tpl-pickers{flex:1 1 100%;grid-template-columns:1fr 1fr;gap:6px}
+.bar .pick-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tpl-manage{margin-top:12px}
 .tpl-card .help{margin-top:8px}
 .tpl-right{display:none}
-.bar .tpl-select{flex:1 1 100%}
 
 /* ---------- PDF: printed pages built from the same page model as the Word file ---------- */
 #printRoot{display:none}
@@ -240,11 +246,11 @@ select option,select optgroup{background-color:#2c2c2e;color:#f5f5f7} /* the ope
   body{grid-template-columns:minmax(0,1fr)}
   .side.right{display:none}
   .bar{display:flex}
-  .stage{padding-bottom:190px}
-  .toast{bottom:calc(130px + env(safe-area-inset-bottom,0px))}
+  .stage{padding-bottom:260px}
+  .toast{bottom:calc(220px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:860px){
-  .stage{padding:12px 8px 190px}
+  .stage{padding:12px 8px 260px}
   .sheet{--padx:18px;padding:28px var(--padx) 40px;min-height:0}
   .page-label{display:none}
   .blk{padding-top:28px}
@@ -271,8 +277,8 @@ select option,select optgroup{background-color:#2c2c2e;color:#f5f5f7} /* the ope
   <div class="brand"><img class="js-logo" alt="Shantal Yoga"><span>Documento de ejercicios</span></div>
   <section class="card tpl-card">
     <h2>Ejercicios</h2>
-    <select class="tpl-select js-tpl" aria-label="Añadir un ejercicio guardado"></select>
-    <p class="help tpl-help">Elige un ejercicio y aparecerá en su sección del documento.</p>
+    <div class="tpl-pickers js-tpl"></div>
+    <p class="help tpl-help">Cada ejercicio va a su sección, siempre en el orden de la sesión.</p>
     <a class="btn ghost block tpl-manage" href="templates.html"><svg viewBox="0 0 16 16"><path d="M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z"/></svg>Gestionar ejercicios</a>
   </section>
   <section class="card outline-card">
@@ -298,8 +304,8 @@ select option,select optgroup{background-color:#2c2c2e;color:#f5f5f7} /* the ope
 <aside class="side right" aria-label="Descargar">
   <section class="card tpl-card tpl-right">
     <h2>Ejercicios</h2>
-    <select class="tpl-select js-tpl" aria-label="Añadir un ejercicio guardado"></select>
-    <p class="help tpl-help">Elige un ejercicio y aparecerá en su sección del documento.</p>
+    <div class="tpl-pickers js-tpl"></div>
+    <p class="help tpl-help">Cada ejercicio va a su sección, siempre en el orden de la sesión.</p>
     <a class="btn ghost block tpl-manage" href="templates.html"><svg viewBox="0 0 16 16"><path d="M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z"/></svg>Gestionar ejercicios</a>
   </section>
   <section class="card">
@@ -337,7 +343,7 @@ select option,select optgroup{background-color:#2c2c2e;color:#f5f5f7} /* the ope
 </aside>
 
 <div class="bar" role="toolbar" aria-label="Descargar">
-  <select class="tpl-select js-tpl bar-tpl" aria-label="Añadir un ejercicio guardado"></select>
+  <div class="tpl-pickers js-tpl bar-tpl" role="group" aria-label="Añadir un ejercicio guardado"></div>
   <div class="seg" role="group" aria-label="Calidad de las fotos">
     <button type="button" data-q="screen">Ligero</button>
     <button type="button" data-q="print">Imprimir</button>
@@ -543,8 +549,10 @@ select option,select optgroup{background-color:#2c2c2e;color:#f5f5f7} /* the ope
   function renderOutline() {
     const ol = $('#outline');
     ol.textContent = '';
-    const item = (cls, text, placeholder, onClick, extra, active) => {
+    const item = (cls, text, placeholder, onClick, extra, active, id) => {
       const li = document.createElement('li');
+      li.dataset.id = id;
+      if (cls === 'vezba') li.draggable = true;
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'ol ' + cls + (active ? ' active' : '');
@@ -555,12 +563,75 @@ select option,select optgroup{background-color:#2c2c2e;color:#f5f5f7} /* the ope
       b.append(t);
       if (extra) b.insertAdjacentHTML('beforeend', extra);
       b.addEventListener('click', onClick);
+      if (cls === 'vezba') {
+        b.title = 'Arrastra para cambiar el orden (o Alt + flechas)';
+        b.addEventListener('keydown', e => {
+          if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+          e.preventDefault();
+          const i = state.blocks.findIndex(x => x.id === id), j = i + (e.key === 'ArrowUp' ? -1 : 1);
+          if (j < 0 || j >= state.blocks.length) return;
+          moveBlock(id, state.blocks[j].id, e.key === 'ArrowDown');
+          $(`#outline li[data-id="${id}"] button`)?.focus();
+        });
+      }
       li.append(b);
       ol.append(li);
     };
-    item('doc', state.title, 'Documento sin título', () => jumpTo('title'), '', lastBlockId === null && document.activeElement === $('#title'));
+    item('doc', state.title, 'Documento sin título', () => jumpTo('title'), '', lastBlockId === null && document.activeElement === $('#title'), 'title');
     state.blocks.forEach(b => item(b.type, b.text, b.type === 'deo' ? 'Sección sin título' : 'Ejercicio sin nombre', () => jumpTo(b.id),
-      b.images.length ? `<span class="n">${icon.img}${b.images.length}</span>` : '', b.id === lastBlockId));
+      b.images.length ? `<span class="n">${icon.img}${b.images.length}</span>` : '', b.id === lastBlockId, b.id));
+  }
+
+  // Moves a block before or after another one ('title' = to the top of the document)
+  function moveBlock(id, targetId, after) {
+    if (id === targetId) return;
+    const from = state.blocks.findIndex(b => b.id === id);
+    if (from < 0) return;
+    const [b] = state.blocks.splice(from, 1);
+    const t = state.blocks.findIndex(x => x.id === targetId);
+    state.blocks.splice(targetId === 'title' || t < 0 ? 0 : t + (after ? 1 : 0), 0, b);
+    lastBlockId = id;
+    render();
+  }
+
+  // Drag exercises in the outline to change their order
+  {
+    const ol = $('#outline');
+    let dragId = null, mark = null;
+    const unmark = () => { mark?.classList.remove('drop-before', 'drop-after'); mark = null; };
+    const target = e => {
+      const li = e.target.closest('#outline li[data-id]');
+      if (!li) return null;
+      const r = li.getBoundingClientRect();
+      return { li, after: li.dataset.id === 'title' || e.clientY > r.top + r.height / 2 };
+    };
+    ol.addEventListener('dragstart', e => {
+      const li = e.target.closest('li[draggable=true]');
+      if (!li) return;
+      dragId = +li.dataset.id;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', li.textContent);
+      li.classList.add('dragging');
+    });
+    ol.addEventListener('dragover', e => {
+      if (dragId === null) return;
+      const t = target(e);
+      if (!t) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      unmark();
+      mark = t.li;
+      mark.classList.add(t.after ? 'drop-after' : 'drop-before');
+    });
+    ol.addEventListener('dragleave', e => { if (!ol.contains(e.relatedTarget)) unmark(); });
+    ol.addEventListener('drop', e => {
+      const t = dragId !== null && target(e);
+      if (!t) return;
+      e.preventDefault();
+      const id = t.li.dataset.id;
+      moveBlock(dragId, id === 'title' ? 'title' : +id, t.after);
+    });
+    ol.addEventListener('dragend', () => { unmark(); dragId = null; ol.querySelector('.dragging')?.classList.remove('dragging'); });
   }
 
   function jumpTo(id) {
@@ -1019,25 +1090,85 @@ select option,select optgroup{background-color:#2c2c2e;color:#f5f5f7} /* the ope
 
   // ---------- Templates ----------
   let templates = [];
+  const TS = TemplateStore;
+  const nice = s => s.charAt(0) + s.slice(1).toLowerCase();
+  const photos = n => n ? `${n} ${n === 1 ? 'foto' : 'fotos'}` : '';
+  let pickUid = 0;
+
+  // One searchable dropdown per section, in session order. Search ignores accents (ĀSANA = asana).
   async function loadTemplates() {
-    try { templates = await TemplateStore.all(); } catch (e) { templates = []; }
-    const groups = new Map();
-    for (const t of templates) { const k = t.section || 'Otros'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
-    $$('.js-tpl').forEach(sel => {
-      sel.textContent = '';
-      sel.append(new Option(templates.length ? `Añadir un ejercicio (${templates.length})…` : 'Aún no hay ejercicios', ''));
-      for (const [sec, ts] of groups) {
-        const og = document.createElement('optgroup');
-        og.label = sec;
-        ts.forEach(t => og.append(new Option(t.name + (t.images.length ? `  ·  ${t.images.length} ${t.images.length === 1 ? 'foto' : 'fotos'}` : ''), t.id)));
-        sel.append(og);
-      }
-      sel.value = '';
+    try { templates = await TS.all(); } catch (e) { templates = []; }
+    const sections = [...new Set([...TS.SECTIONS, ...templates.map(t => t.section || 'Otros')])];
+    const groups = sections.map(sec => ({ sec, list: templates.filter(t => (t.section || 'Otros') === sec) }))
+      .filter(g => g.list.length || TS.SECTIONS.includes(g.sec));
+    $$('.js-tpl').forEach(box => {
+      const inBar = box.classList.contains('bar-tpl');
+      box.textContent = '';
+      groups.forEach((g, gi) => box.append(picker(g, `${gi + 1}. ${nice(g.sec)}`, inBar)));
     });
-    $$('.tpl-help').forEach(p => { p.textContent = templates.length ? 'Elige un ejercicio y aparecerá en su sección del documento.' : 'Primero importa los ejercicios en la página Ejercicios.'; });
+    $$('.tpl-help').forEach(p => { p.textContent = templates.length ? 'Cada ejercicio va a su sección, siempre en el orden de la sesión.' : 'Primero importa los ejercicios en la página Ejercicios.'; });
   }
 
-  // A template goes to the end of its section; a missing section heading is added first
+  function picker({ list }, label, inBar) {
+    const id = 'pk' + (++pickUid);
+    const wrap = document.createElement('div');
+    wrap.className = 'pick';
+    wrap.innerHTML = `<label class="pick-lbl" for="${id}"></label><div class="pick-box"><input class="pick-in" id="${id}" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}l" autocomplete="off" spellcheck="false"><svg viewBox="0 0 16 16"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg></div><ul class="pick-list" id="${id}l" role="listbox" hidden></ul>`;
+    const input = wrap.querySelector('input'), ul = wrap.querySelector('ul');
+    wrap.querySelector('label').textContent = label;
+    ul.setAttribute('aria-label', label);
+    input.placeholder = inBar ? label : list.length ? `Buscar entre ${list.length}…` : 'Sin ejercicios';
+    let shown = [], active = -1;
+    const setActive = i => {
+      active = i;
+      [...ul.children].forEach((li, k) => li.setAttribute('aria-selected', k === i));
+      const li = ul.children[i];
+      if (li && shown.length) { input.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); }
+      else input.removeAttribute('aria-activedescendant');
+    };
+    const open = () => {
+      const q = TS.plain(input.value);
+      shown = q ? list.filter(t => TS.plain(t.name).includes(q)) : list;
+      ul.textContent = '';
+      shown.forEach((t, k) => {
+        const li = document.createElement('li');
+        li.id = `${id}o${k}`; li.setAttribute('role', 'option');
+        li.append(t.name);
+        if (t.images.length) { const sm = document.createElement('small'); sm.textContent = photos(t.images.length); li.append(sm); }
+        ul.append(li);
+      });
+      if (!shown.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = list.length ? 'Nada coincide' : 'Sin ejercicios en esta sección'; ul.append(li); }
+      const r = input.getBoundingClientRect();
+      ul.classList.toggle('up', innerHeight - r.bottom < 300 && r.top > innerHeight - r.bottom);
+      ul.hidden = false; input.setAttribute('aria-expanded', 'true');
+      setActive(shown.length ? 0 : -1);
+    };
+    const close = () => { ul.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+    const pick = i => {
+      const t = shown[i];
+      if (!t) return;
+      input.value = ''; close(); input.blur();
+      insertTemplate(t);
+    };
+    input.addEventListener('focus', open);
+    input.addEventListener('click', () => { if (ul.hidden) open(); });
+    input.addEventListener('input', open);
+    input.addEventListener('blur', close);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (ul.hidden) return open();
+        if (shown.length) setActive((active + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length);
+      } else if (e.key === 'Enter') { e.preventDefault(); pick(active); }
+      else if (e.key === 'Escape') { e.preventDefault(); input.value = ''; close(); }
+    });
+    ul.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the input while clicking an option
+    ul.addEventListener('click', e => { const li = e.target.closest('[role=option]'); if (li) pick([...ul.children].indexOf(li)); });
+    return wrap;
+  }
+
+  // A template goes to the end of its section. A missing section is added where it belongs in the
+  // session order (Toma de contacto, Parte dinámica, Āsanas, Prānāyama), whatever order exercises are picked in.
   function insertTemplate(t) {
     const before = snapshot();
     const v = newBlock('vezba', t.name);
@@ -1047,26 +1178,23 @@ select option,select optgroup{background-color:#2c2c2e;color:#f5f5f7} /* the ope
       const file = new File([im.blob], 'photo.' + (type.split('/')[1] || 'jpg'), { type });
       return { id: ++uid, file, w: im.w, h: im.h, url: URL.createObjectURL(file) };
     });
-    const key = TemplateStore.plain(t.section);
-    const i = key ? state.blocks.findIndex(b => b.type === 'deo' && TemplateStore.plain(b.text) === key) : -1;
+    const N = TS.SECTIONS.length, rank = TS.rank(t.section), known = rank < N;
+    const same = b => b.type === 'deo' && (known ? TS.rank(b.text) === rank : TS.plain(b.text) === TS.plain(t.section));
+    const i = t.section ? state.blocks.findIndex(same) : -1;
     if (i >= 0) {
       let j = i + 1;
       while (j < state.blocks.length && state.blocks[j].type !== 'deo') j++;
       state.blocks.splice(j, 0, v);
-    } else {
-      if (t.section) state.blocks.push(newBlock('deo', t.section));
-      state.blocks.push(v);
-    }
+    } else if (t.section) {
+      let j = known ? state.blocks.findIndex(b => b.type === 'deo' && TS.rank(b.text) > rank && TS.rank(b.text) < N) : -1;
+      if (j < 0) j = state.blocks.length;
+      state.blocks.splice(j, 0, newBlock('deo', t.section), v);
+    } else state.blocks.push(v);
     lastBlockId = v.id;
     render();
     blocksEl.querySelector(`[data-id="${v.id}"]`)?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     toast(`Añadido “${t.name}”.`, () => { state.blocks = before; render(); });
   }
-  $$('.js-tpl').forEach(sel => sel.addEventListener('change', () => {
-    const t = templates.find(x => x.id === sel.value);
-    sel.value = '';
-    if (t) insertTemplate(t);
-  }));
   TemplateStore.onChange(loadTemplates);
   loadTemplates().then(() => TemplateStore.sync()).then(fresh => fresh && loadTemplates());
 

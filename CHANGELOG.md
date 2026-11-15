@@ -2,6 +2,19 @@
 
 All notable changes to this project are listed here. Versions follow semantic versioning.
 
+## [1.9.0] - 2026-11-15
+
+### Added
+- One dropdown per part of the session (Toma de contacto, Parte dinámica, Āsanas, Prānāyama), each with its own search. The search ignores accents, so "asana" finds ĀSANA and "pranayama" finds Prānāyama. Works with the mouse or the keyboard (arrows, Enter, Escape).
+- The outline (Esquema) lets you drag an exercise to a new place. Alt + arrow keys does the same from the keyboard.
+
+### Changed
+- An exercise always goes into its own section, and a missing section is added where it belongs in the session order, whatever order exercises are picked in. Section headings are recognised by keyword, so "1. TOMA DE CONTACTO" or "FASE DINÁMICA" count too.
+- Every page is light again; the dark surroundings are gone.
+
+### Removed
+- The "Todos, Repetidos, Usados una vez" filter on the exercises page.
+
 ## [1.8.0] - 2026-11-03
 
 ### Added

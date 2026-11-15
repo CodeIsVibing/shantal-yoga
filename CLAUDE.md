@@ -57,7 +57,7 @@ Zasebna stranica „Shrink documents“, link „Shrink many files“ u kartici 
 - Rezultat (v1.5.0): 194 šablona iz 100 planova (172 se ponavlja, 22 jednom): TOMA DE CONTACTO 16, PARTE DINÁMICA 32, ĀSANAS 120, PRĀNĀYAMA 26; 243 slike, paket 4,0 MB. Ranije (v1.4.0) bilo je 350 bez spajanja.
 - Čuvanje: IndexedDB `shantal-templates`, store `tpl` (id, name, section, size, images[{blob,w,h}], uses, lastUsed, updated). Import: ako šabloni već postoje, dijalog nudi „Replace all“ (briše sve pa uvozi, tek pošto je fajl uspešno pročitan; Undo vraća stare preko `replaceAll`) ili „Add to my templates“ (spaja po id-u). Export pravi isti .zip format. Sinhronizacija: `TemplateStore.sync()` (zovu je obe stranice) radi HEAD na `shantal-templates.zip`; kad se ETag/Last-Modified razlikuje od `localStorage['shantal-templates-pack']`, preuzima paket i radi „Replace all“. Lokalne izmene važe dok se paket na sajtu ne promeni. Redosled (`sort` u store-u, važi svuda): delovi po redu iz plana, unutar dela po abecedi (`localeCompare` 'es', bez razlike za akcente i velika slova). Promene se javljaju otvorenim stranicama preko `BroadcastChannel('shantal-templates')`.
 - Na sajtu (http/https), ako je baza prazna, stranica pokušava da učita `shantal-templates.zip` iz korena sajta. Taj fajl NIJE objavljen (sadrži fotografije iz planova); objavljuje se samo uz izričitu potvrdu korisnika.
-- Glavna stranica: kartica „Templates“ sa `<select>` grupisanim po sekcijama (levo; između 1120 i 1400 px desno; ispod 1120 px u traci na dnu). Izbor ubacuje vežbu na kraj njene sekcije (`insertTemplate`); ako sekcija ne postoji, prvo dodaje naslov sekcije. „Undo“ vraća.
+- Glavna stranica (od v1.9.0): kartica „Ejercicios“ sa po jednim padajućim menijem sa pretragom za svaku sekciju (`picker()`, sopstveni combobox jer `<datalist>` ne ignoriše akcente; pretraga preko `TS.plain`). Kartica je levo; između 1120 i 1400 px desno; ispod 1120 px u traci na dnu (2×2, oznaka sekcije je placeholder). Izbor ubacuje vežbu na kraj njene sekcije (`insertTemplate`); ako sekcija ne postoji, dodaje naslov sekcije na mesto po redosledu časa (TOMA DE CONTACTO, PARTE DINÁMICA, ĀSANAS, PRĀNĀYAMA), bez obzira na redosled dodavanja. Sekcije u dokumentu se prepoznaju po ključnoj reči (`TS.rank`: TOMA, DINAMICA, ASANAS, PRANAYAMA/MEDITACION/RELAJACION). „Undo“ vraća.
 
 ## PDF
 „Save as PDF“ (⌘P) pravi `#printRoot` sa stranama `.pp` (A4, tačno 29,7 cm, `overflow:hidden`) po istom modelu kao Word (`computeLayout`, isti prelomi i smanjene slike), slike se kompresuju po izabranom kvalitetu, pa `window.print()`. `@page{margin:0}` uklanja zaglavlja browsera; margine su padding strane. Ime PDF-a = naslov dokumenta. Test: 3 strane modela daju PDF od 3 strane, 207 KB.
@@ -72,13 +72,14 @@ Zasebna stranica „Shrink documents“, link „Shrink many files“ u kartici 
 - Sekcija „Shortcuts“ je uklonjena (prečice i dalje rade).
 - Slike: dugme „Add photos“, prevlačenje na vežbu ili bilo gde na stranu (nova vežba), lepljenje sa ⌘V.
 - Redosled slika: prevlačenje mišem, ili fokus na sliku pa Alt + strelice. Delete uklanja.
+- Esquema (od v1.9.0): vežbe se prevlače mišem na novo mesto (HTML5 drag and drop, `moveBlock`), ili fokus na stavku pa Alt + strelice. Spuštanje na naslov dokumenta stavlja vežbu na sam vrh.
 - Tastatura: Enter dodaje novu vežbu ispod, Backspace u praznom redu ga briše, strelice gore/dole menjaju red, ⌘S čuva.
 - Brisanje nema potvrdu; umesto toga obaveštenje sa dugmetom „Undo“.
 
 ## Pravila za kod
 - Statične stranice bez build koraka: `index.html`, `batch.html`, `templates.html`, deljeni `templates-store.js`, `vendor/`.
 - Sav tekst u interfejsu na engleskom, jasne i opisne reči. Bez crtice „—“. Komentari u kodu na engleskom.
-- Okruženje je uvek tamno, u svakom browseru (korisnik tražio 03.11.2026): tamne promenljive su u `@media all{…}` posle svetlih, nezavisno od teme sistema. List papira je uvek beo.
+- Okruženje je uvek svetlo (od v1.9.0, korisnik tražio 15.11.2026; od 03.11. do tada bilo je uvek tamno). Nema tamne teme ni `prefers-color-scheme` pravila.
 - Vidljiv fokus za tastaturu, responsivnost do mobilnog, `prefers-reduced-motion`.
 
 ## Status
