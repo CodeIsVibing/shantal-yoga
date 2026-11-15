@@ -2,6 +2,13 @@
 
 All notable changes to this project are listed here. Versions follow semantic versioning.
 
+## [1.10.0] - 2026-11-15
+
+### Changed
+- Each section button now opens a large exercise browser in place of a small dropdown. Exercises are shown as cards with their photo and their full name, so long names are never cut. Tabs switch between the four sections without closing, and the search in the browser ignores accents and shows how many matches each section has.
+- A card can be clicked on and off: on adds the exercise to its section, off takes it out again. The browser stays open, so several exercises can be picked in one go; "Listo", Escape or a click outside closes it.
+- Section labels are shorter ("4. Prānāyama") so they fit on one line.
+
 ## [1.9.0] - 2026-11-15
 
 ### Added
