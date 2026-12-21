@@ -2,6 +2,14 @@
 
 All notable changes to this project are listed here. Versions follow semantic versioning.
 
+## [1.11.1] - 2026-12-21
+
+### Changed
+- Project instructions for Claude Code are split in two: `CLAUDE.md` now holds only the rules that matter in every session (about 2 KB instead of 18 KB), and the technical description moved to the new `TEHNICKI-OPIS.md`, which is opened only for the part being changed. This lowers the context cost of every work session.
+
+### Fixed
+- Two contradictions in the project notes: the interface language is Spanish (one rule still said English), and the exercise pack `shantal-templates.zip` is published (one note still said it was not).
+
 ## [1.11.0] - 2026-11-15
 
 ### Added
